@@ -242,10 +242,22 @@ get_image_pixel :: proc(img: Image, x: int, y: int) -> Color {
 	return img.data[idx]
 }
 
+ends_with_digit :: proc(s: string) -> bool {
+    if len(s) == 0 do return false
+
+    last := s[len(s) - 1]
+
+    return last >= '0' && last <= '9'
+}
+
 // Returns the format I want for names in atlas.odin. Takes the name from a path
 // and turns it from player_jump.png to Player_Jump.
 asset_name :: proc(path: string) -> string {
-	return fmt.tprintf("%s", strings.to_ada_case(slashpath.name(slashpath.base(path))))
+    if ends_with_digit(path) {
+        return fmt.tprintf("%s_", strings.to_ada_case(slashpath.name(slashpath.base(path))))
+    } else {
+        return fmt.tprintf("%s", strings.to_ada_case(slashpath.name(slashpath.base(path))))
+    }
 }
 
 load_png_tileset :: proc(filename: string) -> (Tileset, bool) {
